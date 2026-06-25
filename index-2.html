@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Book Your Barber · Premium Grooming</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --teal: #1a7b72;
+            --teal-dark: #155f58;
+            --teal-light: #e8f5f3;
+            --gold: #c9a84c;
+            --text: #111111;
+            --sub: #666666;
+            --border: #e5e5e5;
+            --bg: #f8f8f8;
+            --white: #ffffff;
+            --red: #e53e3e;
+            --green: #10b981;
+            --orange: #f59e0b;
+            --blue: #3b82f6;
+            --nav-height: 64px;
+            --header-height: 60px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        body.dark-mode {
+            --text: #f0f0f0;
+            --sub: #aaa;
+            --border: #333;
+            --bg: #1a1a1a;
+            --white: #2a2a2a;
+            --teal-light: #1e3a36;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            height: 100%;
+            overscroll-behavior: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background 0.3s;
+        }
+        body.dark-mode { background: #000; }
+
+        /* Desktop wrapper title */
+        h1.site-title {
+            font-family: 'Playfair Display', serif;
+            color: #fff;
+            font-size: 1.6rem;
+            letter-spacing: 0.05em;
+            text-align: center;
+            padding: 16px;
+            display: none;
+        }
+        h1.site-title span { color: var(--gold); }
+
+        /* ─── App Shell ─── */
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 100vh;
+            background: var(--white);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        @media (min-width: 600px) {
+            body { padding: 24px; background: #1a1a1a; }
+            body.dark-mode { background: #000; }
+            h1.site-title { display: block; }
+            .app-container {
+                border-radius: 28px;
+                height: 88vh;
+                max-height: 860px;
+                box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+            }
+        }
+
+        /* ─── Header ─── */
+        .app-header {
+            background: var(--white);
+            height: var(--header-height);
+            min-height: var(--header-height);
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 20;
+            transition: background 0.3s;
+        }
+        .app-header .avatar {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2a2a2a 0%, #555 100%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: #fff; font-weight: 600; flex-shrink: 0;
+        }
+        .app-header .brand {
+            flex: 1;
+            font-family: 'Playfair Display', serif;
+            font-size: 15px; font-weight: 700; color: var(--text);
+        }
+        .bell-btn {
+            background: none; border: none; cursor: pointer;
+            color: var(--sub); font-size: 20px; padding: 8px;
+            border-radius: 50%; transition: background 0.15s;
+        }
+        .bell-btn:hover { background: var(--bg); }
+
+        /* ─── Screens Container ─── */
+        .screens-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: var(--bg);
+            -webkit-overflow-scrolling: touch;
+            transition: background 0.3s;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px 16px;
+            background: var(--bg);
+            min-height: 100%;
+            animation: fadeIn 0.25s ease;
+        }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .screen.white-bg { background: var(--white); }
+
+        /* ─── Bottom Nav ─── */
+        .bottom-nav {
+            display: flex;
+            border-top: 1px solid var(--border);
+            background: var(--white);
+            flex-shrink: 0;
+            z-index: 20;
+            padding-bottom: var(--safe-bottom);
+            transition: background 0.3s;
+        }
+        .bottom-nav button {
+            flex: 1; background: none; border: none; cursor: pointer;
+            padding: 10px 4px 8px;
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            font-size: 10px; font-weight: 500; color: var(--sub);
+            font-family: 'Inter', sans-serif; transition: color 0.15s;
+            min-height: 56px;
+        }
+        .bottom-nav button span.nav-icon { font-size: 22px; line-height: 1; }
+        .bottom-nav button.active { color: var(--teal); }
+        .bottom-nav button.active span.nav-icon { filter: none; }
+
+        /* ─── Shared ─── */
+        .badge-pill { display: inline-block; background: var(--teal-light); color: var(--teal); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; padding: 4px 12px; border-radius: 99px; margin-bottom: 20px; text-transform: uppercase; }
+        .screen h2 { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--text); margin-bottom: 6px; }
+        .screen p.sub { color: var(--sub); font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+        .field-label { font-size: 11px; font-weight: 700; color: var(--sub); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 7px; }
+
+        /* ─── Login ─── */
+        .phone-row { display: flex; gap: 8px; margin-bottom: 16px; }
+        .country-select { border: 1.5px solid var(--border); border-radius: 10px; padding: 13px 10px; font-size: 14px; background: var(--white); color: var(--text); font-family: 'Inter', sans-serif; cursor: pointer; outline: none; }
+        .phone-input { flex: 1; border: 1.5px solid var(--border); border-radius: 10px; padding: 13px; font-size: 15px; color: var(--text); font-family: 'Inter', sans-serif; outline: none; min-width: 0; background: var(--white); transition: border-color 0.2s; }
+        .phone-input:focus { border-color: var(--teal); }
+        .btn-primary { width: 100%; background: var(--teal); color: #fff; border: none; border-radius: 12px; padding: 15px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s, transform 0.1s; letter-spacing: 0.02em; }
+        .btn-primary:hover { background: var(--teal-dark); }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-outline { flex: 1; background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text); font-family: 'Inter', sans-serif; transition: background 0.15s; }
+        .btn-outline:hover { background: var(--bg); }
+        .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--sub); font-size: 13px; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        .social-row { display: flex; gap: 10px; margin-bottom: 24px; }
+        .link-row { text-align: center; font-size: 13px; color: var(--sub); margin-top: 8px; }
+        .link-row a, .admin-link { color: var(--teal); font-weight: 600; text-decoration: none; }
+        .admin-link { display: block; text-align: center; font-size: 14px; margin-bottom: 16px; }
+
+        /* ─── OTP ─── */
+        .otp-icon { width: 70px; height: 70px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 30px; }
+        .otp-boxes { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
+        .otp-box { width: 46px; height: 54px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 22px; text-align: center; font-family: 'Inter', sans-serif; outline: none; background: var(--white); color: var(--text); transition: border-color 0.2s; }
+        .otp-box:focus { border-color: var(--teal); }
+        .resend-row { font-size: 13px; color: var(--sub); margin-top: 16px; text-align: center; line-height: 1.8; }
+        .resend-row strong { color: var(--teal); cursor: pointer; }
+        .secure-badge { margin-top: 24px; background: var(--bg); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 6px; justify-content: center; }
+
+        /* ─── Home ─── */
+        .search-bar { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 16px; margin-bottom: 22px; color: #aaa; font-size: 14px; cursor: pointer; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .section-header h3 { font-size: 11px; font-weight: 700; color: var(--sub); letter-spacing: 0.12em; text-transform: uppercase; }
+        .section-header a { color: var(--teal); font-size: 13px; font-weight: 600; text-decoration: none; }
+
+        /* Barber cards — horizontal scroll on small, grid on large */
+        .barbers-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .barber-card { border-radius: 14px; overflow: hidden; background: var(--white); border: 1.5px solid var(--border); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+        .barber-card:active { transform: scale(0.97); }
+        .barber-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        .barber-card-img { width: 100%; height: 90px; background: linear-gradient(135deg, #2a2a2a 0%, #555 100%); display: flex; align-items: center; justify-content: center; font-size: 36px; }
+        .barber-card-info { padding: 10px; }
+        .barber-card-info .name { font-weight: 700; font-size: 13px; color: var(--text); }
+        .barber-card-info .role { font-size: 11px; color: var(--sub); margin-bottom: 3px; }
+        .star { color: var(--gold); font-size: 11px; }
+
+        /* Services grid */
+        .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .service-card { background: var(--white); border-radius: 14px; padding: 16px; border: 1.5px solid var(--border); cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+        .service-card:active { transform: scale(0.97); }
+        .service-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        .service-icon { font-size: 24px; margin-bottom: 8px; }
+        .service-card .s-name { font-weight: 700; font-size: 15px; color: var(--text); }
+        .service-card .s-desc { font-size: 12px; color: var(--sub); margin: 3px 0 8px; }
+        .price { color: var(--teal); font-weight: 700; font-size: 14px; }
+
+        /* Filter tabs */
+        .filter-tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+        .filter-tabs::-webkit-scrollbar { display: none; }
+        .filter-tab { padding: 8px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--border); background: var(--white); color: var(--text); cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s; }
+        .filter-tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+        /* Artisan cards */
+        .artisan-card { background: var(--white); border-radius: 18px; padding: 20px 16px; border: 1.5px solid var(--border); margin-bottom: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .artisan-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #333 0%, #555 100%); display: flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 12px; position: relative; border: 3px solid var(--white); box-shadow: 0 4px 16px rgba(0,0,0,0.14); }
+        .top-badge { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #fff; font-size: 8px; font-weight: 700; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+        .artisan-card .a-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--text); }
+        .artisan-card .a-spec { color: var(--teal); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin: 4px 0 14px; }
+        .artisan-stats { display: flex; gap: 28px; margin-bottom: 16px; }
+        .artisan-stats .stat label { font-size: 10px; color: var(--sub); text-transform: uppercase; display: block; }
+        .artisan-stats .stat .val { font-size: 16px; font-weight: 700; color: var(--text); }
+
+        /* Calendar */
+        .cal-wrapper { background: var(--white); border-radius: 16px; padding: 16px; border: 1.5px solid var(--border); }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .cal-month { font-weight: 700; font-size: 14px; color: var(--text); }
+        .cal-nav { background: none; border: none; cursor: pointer; color: var(--sub); font-size: 22px; padding: 4px 10px; border-radius: 8px; transition: background 0.15s; }
+        .cal-nav:hover { background: var(--bg); }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+        .cal-grid .day-header { font-size: 11px; font-weight: 700; color: var(--sub); padding: 6px 0; }
+        .cal-grid .day { padding: 8px 2px; font-size: 13px; border-radius: 8px; cursor: pointer; transition: all 0.15s; color: var(--text); }
+        .cal-grid .day:hover:not(.muted) { background: var(--teal-light); color: var(--teal); }
+        .cal-grid .day.selected { background: var(--teal); color: #fff; font-weight: 700; border-radius: 50%; }
+        .cal-grid .day.muted { color: #ccc; cursor: default; }
+        .time-section { margin-top: 18px; }
+        .time-section h4 { font-size: 11px; font-weight: 700; color: var(--sub); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+        .time-slots { display: flex; flex-wrap: wrap; gap: 8px; }
+        .time-slot { padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--border); background: var(--white); cursor: pointer; color: var(--text); transition: all 0.15s; }
+        .time-slot:hover:not(.disabled) { border-color: var(--teal); color: var(--teal); }
+        .time-slot.selected { background: var(--teal); color: #fff; border-color: var(--teal); }
+        .time-slot.disabled { background: var(--bg); color: #ccc; cursor: not-allowed; }
+        .selected-appt { background: var(--white); border-radius: 12px; padding: 14px; border: 1.5px solid var(--teal); margin-top: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .appt-info { font-weight: 700; font-size: 14px; color: var(--text); }
+        .appt-sub { font-size: 13px; color: var(--sub); }
+
+        /* Confirm booking */
+        .service-photo { width: 100%; height: 160px; border-radius: 16px; background: linear-gradient(135deg, #222 0%, #444 100%); display: flex; align-items: center; justify-content: center; font-size: 56px; margin-bottom: 16px; }
+        .service-label { font-size: 11px; color: var(--teal); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+        .service-price { font-size: 22px; font-weight: 700; color: var(--text); }
+        .service-name { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--text); margin: 6px 0 10px; }
+        .service-desc { font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 20px; }
+        .price-breakdown { background: var(--bg); border-radius: 14px; padding: 16px; margin-bottom: 20px; }
+        .price-breakdown h4 { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+        .price-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); margin-bottom: 8px; }
+        .price-row.total { color: var(--text); font-weight: 700; font-size: 17px; padding-top: 10px; border-top: 1px solid var(--border); }
+        .cancel-policy { font-size: 12px; color: var(--sub); text-align: center; margin-top: 12px; }
+        .cancel-policy a { color: var(--teal); }
+
+        /* Info rows */
+        .info-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+        .info-icon { width: 42px; height: 42px; background: var(--teal-light); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .map-preview { border-radius: 14px; overflow: hidden; height: 100px; background: linear-gradient(135deg, #333 0%, #555 100%); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-top: 8px; }
+
+        /* Confirmed */
+        .confirmed-screen { text-align: center; padding: 20px 0; }
+        .check-circle { width: 76px; height: 76px; background: var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 8px 24px rgba(26,123,114,0.35); animation: popIn 0.5s ease; }
+        @keyframes popIn { 0%{transform:scale(0);} 80%{transform:scale(1.1);} 100%{transform:scale(1);} }
+        .booking-id { background: var(--bg); border-radius: 10px; padding: 10px 20px; font-size: 13px; font-weight: 700; color: var(--sub); display: inline-block; margin: 10px 0 24px; letter-spacing: 0.05em; }
+        .confirmed-screen .btn-primary { margin-bottom: 12px; }
+
+        /* Bookings */
+        .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 18px; }
+        .tab { flex: 1; padding: 12px 8px; text-align: center; font-size: 14px; font-weight: 600; color: var(--sub); cursor: pointer; transition: color 0.15s; }
+        .tab.active { color: var(--teal); border-bottom: 2.5px solid var(--teal); margin-bottom: -2px; }
+        .booking-item { background: var(--white); border-radius: 16px; padding: 16px; border: 1.5px solid var(--border); margin-bottom: 12px; display: flex; gap: 14px; align-items: flex-start; }
+        .booking-thumb { width: 56px; height: 56px; border-radius: 12px; background: linear-gradient(135deg, #333 0%, #555 100%); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .booking-info { flex: 1; min-width: 0; }
+        .booking-info .b-name { font-weight: 700; font-size: 15px; color: var(--text); }
+        .booking-info .b-service { color: var(--teal); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin: 2px 0; }
+        .booking-info .b-meta { font-size: 12px; color: var(--sub); margin-bottom: 10px; }
+        .booking-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-sm-primary { background: var(--text); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
+        .btn-sm-primary:hover { opacity: 0.85; }
+        .btn-sm-outline { background: var(--white); color: var(--text); border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+        .btn-sm-outline:hover { background: var(--bg); }
+
+        /* Notifications */
+        .notif-item { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--border); }
+        .notif-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .notif-title { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 3px; }
+        .notif-body { font-size: 13px; color: var(--sub); }
+        .notif-time { font-size: 11px; color: var(--sub); white-space: nowrap; margin-left: auto; flex-shrink: 0; }
+
+        /* Profile */
+        .profile-hero { text-align: center; padding: 24px 16px; background: var(--white); border-radius: 16px; margin-bottom: 12px; }
+        .profile-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #222 0%, #444 100%); margin: 0 auto 12px; position: relative; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+        .edit-avatar { position: absolute; bottom: 0; right: 0; width: 24px; height: 24px; background: var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; cursor: pointer; }
+        .profile-name { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--text); }
+        .profile-email { color: var(--sub); font-size: 13px; margin-bottom: 12px; }
+        .profile-badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+        .profile-badge { background: var(--teal-light); color: var(--teal); font-size: 12px; font-weight: 700; padding: 4px 14px; border-radius: 99px; }
+        .profile-badge.gold { background: #fef3c7; color: #92400e; }
+        .menu-list { background: var(--white); border-radius: 16px; overflow: hidden; }
+        .menu-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--bg); cursor: pointer; transition: background 0.15s; }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:hover { background: var(--bg); }
+        .menu-item.danger:hover { background: #fff5f5; }
+        .menu-icon { width: 38px; height: 38px; background: var(--bg); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+        .menu-item .m-label { font-size: 14px; font-weight: 700; color: var(--text); }
+        .menu-item.danger .m-label { color: var(--red); }
+        .menu-item .m-sub { font-size: 12px; color: var(--sub); }
+        .menu-arrow { margin-left: auto; color: #ccc; font-size: 18px; }
+
+        /* Settings */
+        .settings-section { padding: 0 16px; background: var(--white); border-radius: 16px; margin-bottom: 12px; }
+        .settings-label { font-size: 11px; font-weight: 700; color: var(--sub); letter-spacing: 0.12em; text-transform: uppercase; padding: 14px 0 4px; }
+        .setting-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-icon { font-size: 20px; flex-shrink: 0; width: 28px; text-align: center; }
+        .setting-row .s-title { font-size: 14px; font-weight: 700; color: var(--text); }
+        .setting-row .s-sub { font-size: 12px; color: var(--sub); }
+        .toggle { width: 46px; height: 26px; border-radius: 99px; border: none; cursor: pointer; position: relative; transition: background 0.2s; margin-left: auto; flex-shrink: 0; }
+        .toggle.on { background: var(--teal); }
+        .toggle.off { background: #ddd; }
+        .toggle::after { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; top: 3px; transition: left 0.2s; }
+        .toggle.on::after { left: 23px; }
+        .toggle.off::after { left: 3px; }
+        select.language-select { margin-left: auto; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--white); color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; outline: none; cursor: pointer; }
+
+        /* Admin */
+        .admin-header { background: #1a1a1a; color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--gold); position: sticky; top: 0; z-index: 10; }
+        .admin-header h3 { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--gold); }
+        .admin-back-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 4px 8px; }
+        .admin-tabs { display: flex; overflow-x: auto; background: #111; padding: 8px 12px; gap: 6px; position: sticky; top: 54px; z-index: 5; scrollbar-width: none; }
+        .admin-tabs::-webkit-scrollbar { display: none; }
+        .admin-tab { padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid #333; background: #222; color: #aaa; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.15s; }
+        .admin-tab.active { background: var(--gold); color: #111; border-color: var(--gold); }
+        .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+        .stat-card { background: var(--white); border-radius: 12px; padding: 16px; border: 1.5px solid var(--border); }
+        .stat-card .label { font-size: 11px; color: var(--sub); text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 6px; }
+        .stat-card .value { font-size: 26px; font-weight: 700; color: var(--text); }
+        .admin-list { padding: 0 16px 16px; }
+        .admin-list-item { background: var(--white); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; border: 1.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .admin-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .btn-edit, .btn-delete, .btn-add { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; font-family: 'Inter', sans-serif; }
+        .btn-edit { background: var(--blue); color: #fff; }
+        .btn-delete { background: var(--red); color: #fff; }
+        .btn-add { background: var(--green); color: #fff; width: 100%; text-align: center; margin-bottom: 12px; padding: 12px; font-size: 14px; border-radius: 10px; }
+        .admin-info .title { font-weight: 700; font-size: 14px; color: var(--text); }
+        .admin-info .sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
+        .toggle-switch { width: 46px; height: 26px; border-radius: 99px; border: none; cursor: pointer; position: relative; transition: background 0.2s; margin-left: auto; flex-shrink: 0; }
+        .toggle-switch.on { background: var(--teal); }
+        .toggle-switch:not(.on) { background: #ddd; }
+        .toggle-switch::after { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; top: 3px; transition: left 0.2s; }
+        .toggle-switch.on::after { left: 23px; }
+        .toggle-switch:not(.on)::after { left: 3px; }
+
+        /* Payment Methods */
+        .pay-methods { display: flex; gap: 10px; margin-bottom: 14px; }
+        .pay-method {
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 12px 8px; border-radius: 12px; border: 1.5px solid var(--border);
+            background: var(--white); cursor: pointer; font-size: 13px; font-weight: 600;
+            color: var(--sub); transition: all 0.18s;
+        }
+        .pay-method:hover { border-color: var(--teal); color: var(--teal); }
+        .pay-method.active { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+        .pay-icon { font-size: 22px; }
+        .pay-info-box {
+            background: var(--bg); border-radius: 12px; padding: 14px;
+            font-size: 13px; color: var(--sub); border: 1.5px solid var(--border);
+        }
+        .online-pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .online-pay-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 5px;
+            padding: 12px 8px; border-radius: 12px; border: 1.5px solid var(--border);
+            background: var(--white); cursor: pointer; font-size: 12px; font-weight: 700;
+            color: var(--text); transition: all 0.15s; font-family: 'Inter', sans-serif;
+        }
+        .online-pay-btn:hover { border-color: var(--teal); color: var(--teal); }
+        .online-pay-btn.active { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+
+        /* Responsive tweaks */
+        @media (max-width: 360px) {
+            .otp-box { width: 38px; height: 48px; font-size: 18px; }
+            .otp-boxes { gap: 5px; }
+            .barbers-row { grid-template-columns: 1fr 1fr; }
+            .artisan-stats { gap: 18px; }
+        }
+        @media (max-width: 320px) {
+            .services-grid { grid-template-columns: 1fr; }
+            .services-grid .service-card[style*="span 2"] { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="site-title">Book Your <span>Barber</span></h1>
+    <div class="app-container">
+        <div class="app-header" id="appHeader">
+            <div class="avatar">✂</div>
+            <div class="brand">Book Your Barber</div>
+            <button class="bell-btn" id="bellBtn">🔔</button>
+        </div>
+
+        <div class="screens-container" id="screensContainer">
+            <!-- LOGIN -->
+            <div class="screen active white-bg" id="screen-login">
+                <div class="badge-pill">Premium Grooming</div>
+                <h2>Welcome Back</h2>
+                <p class="sub">Sign in to manage your appointments and discover the finest barbers.</p>
+                <div class="field-label">Mobile Number</div>
+                <div class="phone-row">
+                    <select class="country-select"><option>+1</option><option>+44</option><option>+91</option></select>
+                    <input class="phone-input" placeholder="000-000-0000" type="tel">
+                </div>
+                <button class="btn-primary" id="loginContinueBtn">Continue →</button>
+                <div class="divider">or continue with</div>
+                <div class="social-row">
+                    <button class="btn-outline">🍎 Apple</button>
+                    <button class="btn-outline"><span style="color:#4285F4;font-weight:700">G</span> Google</button>
+                </div>
+                <a href="#" class="admin-link" id="adminLoginLink">Login as Admin 🔐</a>
+                <div class="link-row">New here? <a href="#">Create an account</a></div>
+            </div>
+
+            <!-- OTP -->
+            <div class="screen white-bg" id="screen-otp">
+                <div class="otp-icon">📱</div>
+                <h2>OTP Verification</h2>
+                <p class="sub">Code sent to <strong>+1 234 567 8900</strong></p>
+                <div class="otp-boxes">
+                    <input class="otp-box" maxlength="1" type="text" inputmode="numeric">
+                    <input class="otp-box" maxlength="1" type="text" inputmode="numeric">
+                    <input class="otp-box" maxlength="1" type="text" inputmode="numeric">
+                    <input class="otp-box" maxlength="1" type="text" inputmode="numeric">
+                    <input class="otp-box" maxlength="1" type="text" inputmode="numeric">
+                    <input class="otp-box" maxlength="1" type="text" inputmode="numeric">
+                </div>
+                <button class="btn-primary" id="otpVerifyBtn">Verify</button>
+                <div class="resend-row">Didn't get it? <strong>Resend</strong><br><span style="color:#ccc;">00:58</span></div>
+                <div class="secure-badge">🔒 Secure connection</div>
+            </div>
+
+            <!-- HOME -->
+            <div class="screen" id="screen-home">
+                <div class="search-bar">🔍 &nbsp;Search barbers, services...</div>
+                <div class="section-header"><h3>Featured Barbers</h3><a href="#">View All</a></div>
+                <div class="barbers-row">
+                    <div class="barber-card" data-target="screen-choose-artisan"><div class="barber-card-img">💈</div><div class="barber-card-info"><div class="name">Julian S.</div><div class="role">Master Stylist</div><div><span class="star">★</span> 4.9</div></div></div>
+                    <div class="barber-card" data-target="screen-choose-artisan"><div class="barber-card-img">✂️</div><div class="barber-card-info"><div class="name">Marcus R.</div><div class="role">Beard Specialist</div><div><span class="star">★</span> 4.8</div></div></div>
+                </div>
+                <div class="section-header"><h3>Services</h3></div>
+                <div class="services-grid">
+                    <div class="service-card" data-target="screen-confirm-booking"><div class="service-icon">✂️</div><div class="s-name">Haircut</div><div class="s-desc">Wash, cut & style</div><div class="price">$45+</div></div>
+                    <div class="service-card" data-target="screen-confirm-booking"><div class="service-icon">🪒</div><div class="s-name">Beard</div><div class="s-desc">Trim & hot towel</div><div class="price">$30+</div></div>
+                    <div class="service-card" style="grid-column:span 2" data-target="screen-confirm-booking"><div class="service-icon">🧖</div><div class="s-name">Facial</div><div class="s-desc">Deep cleanse & mask</div><div class="price">$60+</div></div>
+                </div>
+            </div>
+
+            <!-- CHOOSE ARTISAN -->
+            <div class="screen" id="screen-choose-artisan">
+                <h2>Choose Your Artisan</h2>
+                <div class="filter-tabs">
+                    <div class="filter-tab active">All</div>
+                    <div class="filter-tab">Fades</div>
+                    <div class="filter-tab">Beard</div>
+                </div>
+                <div class="artisan-card">
+                    <div class="artisan-avatar">🧔<div class="top-badge">TOP</div></div>
+                    <div class="a-name">Julian V.</div>
+                    <div class="a-spec">Fades & Tapers</div>
+                    <div class="artisan-stats">
+                        <div class="stat"><label>Exp.</label><div class="val">8 Years</div></div>
+                        <div class="stat"><label>Rating</label><div class="val"><span class="star">★</span> 4.9</div></div>
+                    </div>
+                    <button class="btn-primary" data-target="screen-date-time">Select Julian</button>
+                </div>
+                <div class="artisan-card">
+                    <div class="artisan-avatar">✂️<div class="top-badge">TOP</div></div>
+                    <div class="a-name">Marcus T.</div>
+                    <div class="a-spec">Classic Cuts</div>
+                    <div class="artisan-stats">
+                        <div class="stat"><label>Exp.</label><div class="val">6 Years</div></div>
+                        <div class="stat"><label>Rating</label><div class="val"><span class="star">★</span> 4.8</div></div>
+                    </div>
+                    <button class="btn-primary" data-target="screen-date-time">Select Marcus</button>
+                </div>
+            </div>
+
+            <!-- DATE & TIME -->
+            <div class="screen" id="screen-date-time">
+                <h2>Select Date & Time</h2>
+                <div class="cal-wrapper">
+                    <div class="calendar-header">
+                        <span class="cal-month">OCTOBER 2024</span>
+                        <div><button class="cal-nav" id="calPrev">‹</button><button class="cal-nav" id="calNext">›</button></div>
+                    </div>
+                    <div class="cal-grid" id="calGrid">
+                        <div class="day-header">Mo</div><div class="day-header">Tu</div><div class="day-header">We</div><div class="day-header">Th</div><div class="day-header">Fr</div><div class="day-header">Sa</div><div class="day-header">Su</div>
+                        <div class="day muted">26</div><div class="day muted">27</div><div class="day muted">28</div><div class="day muted">29</div><div class="day">1</div><div class="day">2</div><div class="day">3</div>
+                        <div class="day">4</div><div class="day">5</div><div class="day">6</div><div class="day">7</div><div class="day">8</div><div class="day">9</div><div class="day">10</div>
+                        <div class="day">11</div><div class="day">12</div><div class="day">13</div><div class="day selected">14</div><div class="day">15</div><div class="day">16</div><div class="day">17</div>
+                        <div class="day">18</div><div class="day">19</div><div class="day">20</div><div class="day">21</div><div class="day">22</div><div class="day">23</div><div class="day">24</div>
+                    </div>
+                    <div class="time-section"><h4>☀️ Morning</h4><div class="time-slots"><div class="time-slot">09:00</div><div class="time-slot disabled">09:30</div><div class="time-slot">10:00</div></div></div>
+                    <div class="time-section"><h4>🌙 Evening</h4><div class="time-slots"><div class="time-slot">17:00</div><div class="time-slot">17:30</div></div></div>
+                    <div class="selected-appt">
+                        <div><div class="appt-info">Monday, Oct 14</div><div class="appt-sub">• 14:00</div></div>
+                        <button class="btn-primary" style="width:auto;padding:12px 20px;" data-target="screen-confirm-booking">Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONFIRM BOOKING -->
+            <div class="screen" id="screen-confirm-booking">
+                <div class="service-photo">✂️</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <div class="service-label">Premium</div>
+                    <div class="service-price">$45</div>
+                </div>
+                <div class="service-name">Signature Haircut</div>
+                <div class="service-desc">Custom consultation, precision cut, hot towel, signature styling.</div>
+                <div class="price-breakdown">
+                    <h4>Price Breakdown</h4>
+                    <div class="price-row"><span>Service</span><span>$45.00</span></div>
+                    <div class="price-row"><span>Tax</span><span>$3.00</span></div>
+                    <div class="price-row total"><span>Total</span><span>$48.00</span></div>
+                </div>
+
+                <!-- Payment Method -->
+                <div style="margin-bottom:20px;">
+                    <div class="field-label" style="margin-bottom:10px;">Payment Method</div>
+                    <div class="pay-methods">
+                        <div class="pay-method active" data-pay-method="cash">
+                            <span class="pay-icon">💵</span>
+                            <span>Cash</span>
+                        </div>
+                        <div class="pay-method" data-pay-method="card">
+                            <span class="pay-icon">💳</span>
+                            <span>Card</span>
+                        </div>
+                        <div class="pay-method" data-pay-method="online">
+                            <span class="pay-icon">📱</span>
+                            <span>Online</span>
+                        </div>
+                    </div>
+
+                    <!-- Cash info -->
+                    <div id="pay-cash-info" class="pay-info-box">
+                        💵 Pay at the counter after your session.
+                    </div>
+
+                    <!-- Card form -->
+                    <div id="pay-card-info" class="pay-info-box" style="display:none;">
+                        <div class="field-label" style="margin-bottom:6px;">Card Number</div>
+                        <input class="phone-input" placeholder="1234 5678 9012 3456" type="text" inputmode="numeric" maxlength="19" id="cardNumber" style="margin-bottom:10px;width:100%;">
+                        <div style="display:flex;gap:10px;">
+                            <div style="flex:1;">
+                                <div class="field-label" style="margin-bottom:6px;">Expiry</div>
+                                <input class="phone-input" placeholder="MM/YY" maxlength="5" type="text" id="cardExpiry" style="width:100%;">
+                            </div>
+                            <div style="flex:1;">
+                                <div class="field-label" style="margin-bottom:6px;">CVV</div>
+                                <input class="phone-input" placeholder="•••" maxlength="3" type="password" id="cardCvv" style="width:100%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Online payment -->
+                    <div id="pay-online-info" class="pay-info-box" style="display:none;">
+                        <div class="field-label" style="margin-bottom:10px;">Choose Online Method</div>
+                        <div class="online-pay-grid">
+                            <button class="online-pay-btn active" data-online="gpay" id="gpayBtn">
+                                <span style="font-size:22px;color:#4285F4;font-weight:900;">G</span>
+                                <span>Google Pay</span>
+                                <span style="font-size:9px;color:var(--teal);font-weight:700;">→ Opens App</span>
+                            </button>
+                            <button class="online-pay-btn" data-online="apple" id="applePayBtn">
+                                <span style="font-size:22px;">🍎</span>
+                                <span>Apple Pay</span>
+                            </button>
+                            <button class="online-pay-btn" data-online="paypal" id="paypalBtn">
+                                <span style="font-size:22px;">🅿️</span>
+                                <span>PayPal</span>
+                            </button>
+                            <button class="online-pay-btn" data-online="upi" id="storeUpiBtn">
+                                <span style="font-size:22px;">📲</span>
+                                <span>UPI / GPay</span>
+                                <span style="font-size:9px;color:var(--sub);" id="storeUpiPreview">@okaxis</span>
+                            </button>
+                        </div>
+                        <div id="upi-field" style="display:none;margin-top:10px;">
+                            <div class="field-label" style="margin-bottom:6px;">UPI ID</div>
+                            <input class="phone-input" placeholder="yourname@upi" type="text" style="width:100%;">
+                        </div>
+                        <div class="secure-badge" style="margin-top:12px;">🔒 256-bit SSL encrypted payment</div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="confirmBookingBtn">Confirm & Pay $48.00 →</button>
+                <div class="cancel-policy" style="margin-top:12px;">By confirming you agree to our <a href="#">cancellation policy</a></div>
+            </div>
+
+            <!-- CONFIRMED -->
+            <div class="screen white-bg" id="screen-confirmed">
+                <div class="confirmed-screen">
+                    <div class="check-circle"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+                    <h2 style="margin-top:0;">Booking Confirmed!</h2>
+                    <div class="booking-id">BOOKING ID: #BYB-9842</div>
+                    <button class="btn-primary" id="viewBookingsBtn">View My Bookings</button>
+                    <div style="height:12px;"></div>
+                    <button class="btn-outline" style="width:100%;">📅 Add to Calendar</button>
+                </div>
+            </div>
+
+            <!-- MY BOOKINGS -->
+            <div class="screen" id="screen-bookings">
+                <h2>My Bookings</h2>
+                <div class="tabs">
+                    <div class="tab active" data-tab-target="upcoming">Upcoming</div>
+                    <div class="tab" data-tab-target="completed">Completed</div>
+                </div>
+                <div id="tab-upcoming">
+                    <div class="booking-item"><div class="booking-thumb">✂️</div><div class="booking-info"><div class="b-name">Marcus Thorne</div><div class="b-service">Premium Fade</div><div class="b-meta">📅 Oct 24, 2024 &nbsp;⏰ 10:30 AM</div><div class="booking-actions"><button class="btn-sm-primary">Reschedule</button><button class="btn-sm-outline">Cancel</button></div></div></div>
+                    <div class="booking-item"><div class="booking-thumb">🧔</div><div class="booking-info"><div class="b-name">Julian Vance</div><div class="b-service">Beard Sculpt</div><div class="b-meta">📅 Nov 02, 2024 &nbsp;⏰ 02:15 PM</div><div class="booking-actions"><button class="btn-sm-primary">Reschedule</button><button class="btn-sm-outline">Cancel</button></div></div></div>
+                </div>
+                <div id="tab-completed" style="display:none;">
+                    <div class="booking-item"><div class="booking-thumb">💈</div><div class="booking-info"><div class="b-name">Julian Vance</div><div class="b-service">Signature Haircut</div><div class="b-meta">📅 Sep 10, 2024 &nbsp;⏰ 11:00 AM</div><div class="booking-actions"><button class="btn-sm-primary">Rebook</button></div></div></div>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div class="screen" id="screen-notifications">
+                <h2>Notifications</h2>
+                <div class="notif-item"><div class="notif-icon" style="background:#fef3c7;">⏰</div><div><div class="notif-title">Reminder</div><div class="notif-body">Your appointment is in 2 hours.</div></div><span class="notif-time">2h ago</span></div>
+                <div class="notif-item"><div class="notif-icon" style="background:#d1fae5;">✅</div><div><div class="notif-title">Booking Confirmed</div><div class="notif-body">Session with Julian is set.</div></div><span class="notif-time">Yesterday</span></div>
+                <div class="notif-item"><div class="notif-icon" style="background:#e0e7ff;">💈</div><div><div class="notif-title">New Barber Added</div><div class="notif-body">Check out Alex D. — Skin Fade Specialist.</div></div><span class="notif-time">3d ago</span></div>
+            </div>
+
+            <!-- PROFILE -->
+            <div class="screen" id="screen-profile">
+                <div class="profile-hero">
+                    <div class="profile-avatar">🧑<div class="edit-avatar">✏️</div></div>
+                    <div class="profile-name">Julian Sterling</div>
+                    <div class="profile-email">julian@exclusive.com</div>
+                    <div class="profile-badges"><div class="profile-badge gold">Platinum</div><div class="profile-badge">12 Bookings</div></div>
+                </div>
+                <div style="height:12px;"></div>
+                <div class="menu-list">
+                    <div class="menu-item" data-target="screen-settings"><div class="menu-icon">⚙️</div><div><div class="m-label">App Preferences</div><div class="m-sub">Theme & accessibility</div></div><div class="menu-arrow">›</div></div>
+                    <div class="menu-item" data-target="screen-bookings"><div class="menu-icon">📅</div><div><div class="m-label">My Bookings</div><div class="m-sub">View all appointments</div></div><div class="menu-arrow">›</div></div>
+                    <div class="menu-item danger" id="logoutBtn"><div class="menu-icon">🚪</div><div><div class="m-label">Logout</div><div class="m-sub">Sign out of your account</div></div></div>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div class="screen white-bg" id="screen-settings">
+                <h2 style="margin-bottom:16px;">Preferences</h2>
+                <div class="settings-section">
+                    <div class="settings-label">Appearance</div>
+                    <div class="setting-row"><span class="setting-icon">🌙</span><div><div class="s-title">Dark Mode</div><div class="s-sub">Switch interface theme</div></div><button class="toggle off" id="darkModeToggle"></button></div>
+                    <div class="setting-row"><span class="setting-icon">🌐</span><div><div class="s-title">Language</div><div class="s-sub">Choose your language</div></div><select class="language-select" id="languageSelect"><option>English</option><option>Malayalam</option><option>Spanish</option></select></div>
+                </div>
+                <div class="settings-section">
+                    <div class="settings-label">Notifications</div>
+                    <div class="setting-row"><span class="setting-icon">🔔</span><div><div class="s-title">Push Notifications</div><div class="s-sub">Booking updates</div></div><button class="toggle on" id="pushToggle"></button></div>
+                    <div class="setting-row"><span class="setting-icon">✉️</span><div><div class="s-title">Email Alerts</div><div class="s-sub">Weekly newsletters</div></div><button class="toggle off" id="emailToggle"></button></div>
+                </div>
+                <div style="padding:0 0 8px;">
+                    <button class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+                </div>
+            </div>
+
+            <!-- ADMIN PANEL -->
+            <div class="screen" id="screen-admin" style="background:#111;padding:0;min-height:100%;">
+                <div class="admin-header"><button class="admin-back-btn" id="adminBackBtn">←</button><h3>ADMIN PANEL</h3></div>
+                <div class="admin-tabs" id="adminTabs">
+                    <div class="admin-tab active" data-tab="dashboard">📊 Dashboard</div>
+                    <div class="admin-tab" data-tab="bookings">📅 Bookings</div>
+                    <div class="admin-tab" data-tab="barbers">💈 Barbers</div>
+                    <div class="admin-tab" data-tab="services">✂️ Services</div>
+                    <div class="admin-tab" data-tab="customers">👥 Customers</div>
+                    <div class="admin-tab" data-tab="payments">💳 Payments</div>
+                </div>
+                <div id="adminContent" style="padding-bottom:20px;overflow-y:auto;"></div>
+            </div>
+        </div>
+
+        <div class="bottom-nav" id="bottomNav">
+            <button data-target="screen-home"><span class="nav-icon">🏠</span>Home</button>
+            <button data-target="screen-bookings"><span class="nav-icon">📅</span>Bookings</button>
+            <button data-target="screen-notifications"><span class="nav-icon">🔔</span>Alerts</button>
+            <button data-target="screen-profile"><span class="nav-icon">👤</span>Profile</button>
+        </div>
+    </div>
+
+    <script>
+        // ─── Data Store ───
+        let bookings = [
+            { id:1, customer:"John Doe", service:"Signature Haircut", barber:"Julian V.", date:"2025-05-20", time:"10:00", status:"Confirmed" },
+            { id:2, customer:"Jane Smith", service:"Beard Trim", barber:"Marcus T.", date:"2025-05-21", time:"14:30", status:"Pending" }
+        ];
+        let barbers = [
+            { id:1, name:"Julian V.", specialty:"Fades & Tapers", exp:"8 years", rating:4.9 },
+            { id:2, name:"Marcus T.", specialty:"Classic Cuts", exp:"6 years", rating:4.8 }
+        ];
+        let services = [
+            { id:1, name:"Signature Haircut", price:45, duration:"45 min" },
+            { id:2, name:"Beard Trim", price:30, duration:"30 min" },
+            { id:3, name:"Facial", price:60, duration:"45 min" }
+        ];
+        let customers = [
+            { id:1, name:"John Doe", email:"john@example.com", bookings:3 },
+            { id:2, name:"Jane Smith", email:"jane@example.com", bookings:1 }
+        ];
+        let paymentMethods = [
+            { name:"Cash", enabled:true },
+            { name:"Credit Card", enabled:true },
+            { name:"Online Payment", enabled:true }
+        ];
+
+        // Store payment config — admin sets these
+        let storePayConfig = {
+            gpayUpi: "barbershop@okaxis",
+            gpayName: "Book Your Barber",
+            gpayEnabled: true,
+            upiEnabled: true,
+            applePayEnabled: true,
+            paypalEnabled: true
+        };
+
+        // ─── Navigation ───
+        const screensWithoutNav = ['screen-login','screen-otp','screen-confirmed','screen-admin'];
+        const screensWithoutHeader = ['screen-login','screen-otp','screen-admin'];
+        const header = document.getElementById('appHeader');
+        const bottomNav = document.getElementById('bottomNav');
+        const allScreens = document.querySelectorAll('.screen');
+
+        function setActiveScreen(screenId) {
+            allScreens.forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(screenId);
+            if (!target) return;
+            target.classList.add('active');
+            header.style.display = screensWithoutHeader.includes(screenId) ? 'none' : 'flex';
+            bottomNav.style.display = screensWithoutNav.includes(screenId) ? 'none' : 'flex';
+            document.querySelectorAll('.bottom-nav button').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-target') === screenId);
+            });
+            document.getElementById('screensContainer').scrollTop = 0;
+            if (screenId === 'screen-admin') renderAdminDashboard();
+        }
+
+        // Global click delegation for data-target
+        document.addEventListener('click', function(e) {
+            const targetEl = e.target.closest('[data-target]');
+            if (targetEl) {
+                e.preventDefault();
+                setActiveScreen(targetEl.getAttribute('data-target'));
+            }
+        });
+
+        // Specific buttons
+        document.getElementById('loginContinueBtn').addEventListener('click', () => setActiveScreen('screen-otp'));
+        document.getElementById('otpVerifyBtn').addEventListener('click', () => setActiveScreen('screen-home'));
+        document.getElementById('viewBookingsBtn').addEventListener('click', () => setActiveScreen('screen-bookings'));
+        document.getElementById('bellBtn').addEventListener('click', () => setActiveScreen('screen-notifications'));
+        document.getElementById('adminBackBtn').addEventListener('click', () => setActiveScreen('screen-home'));
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Sign out?')) setActiveScreen('screen-login');
+        });
+
+        // Admin login
+        document.getElementById('adminLoginLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            const password = prompt("Enter Admin Password:");
+            if (password === "1234") setActiveScreen('screen-admin');
+            else alert("Wrong password!");
+        });
+
+        // Booking tabs
+        document.querySelectorAll('[data-tab-target]').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('[data-tab-target]').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                const target = this.getAttribute('data-tab-target');
+                document.getElementById('tab-upcoming').style.display = target === 'upcoming' ? 'block' : 'none';
+                document.getElementById('tab-completed').style.display = target === 'completed' ? 'block' : 'none';
+            });
+        });
+
+        // Filter tabs
+        document.addEventListener('click', function(e) {
+            const ft = e.target.closest('.filter-tab');
+            if (ft) {
+                ft.closest('.filter-tabs').querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                ft.classList.add('active');
+            }
+        });
+
+        // ─── Admin ───
+        document.getElementById('adminTabs').addEventListener('click', function(e) {
+            const tab = e.target.closest('.admin-tab');
+            if (tab) {
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                renderAdminContent(tab.getAttribute('data-tab'));
+            }
+        });
+
+        function renderAdminDashboard() {
+            document.querySelector('.admin-tab[data-tab="dashboard"]').classList.add('active');
+            document.querySelectorAll('.admin-tab:not([data-tab="dashboard"])').forEach(t => t.classList.remove('active'));
+            renderAdminContent('dashboard');
+        }
+
+        function renderAdminContent(tab) {
+            const container = document.getElementById('adminContent');
+            if (tab === 'dashboard') {
+                const revenue = bookings.reduce((acc,b) => acc + (services.find(s=>s.name===b.service)?.price||0), 0);
+                container.innerHTML = `<div class="admin-stats">
+                    <div class="stat-card"><div class="label">Bookings</div><div class="value">${bookings.length}</div></div>
+                    <div class="stat-card"><div class="label">Revenue</div><div class="value">$${revenue}</div></div>
+                    <div class="stat-card"><div class="label">Barbers</div><div class="value">${barbers.length}</div></div>
+                    <div class="stat-card"><div class="label">Customers</div><div class="value">${customers.length}</div></div>
+                </div>`;
+            } else if (tab === 'bookings') {
+                let html = '<div class="admin-list"><button class="btn-add" id="addBookingBtn">+ Add Booking</button>';
+                bookings.forEach(b => {
+                    html += `<div class="admin-list-item">
+                        <div class="admin-info"><div class="title">${b.customer} — ${b.service}</div><div class="sub">${b.date} ${b.time} · ${b.status}</div></div>
+                        <div class="admin-actions"><button class="btn-edit" data-edit="booking" data-id="${b.id}">✏️</button><button class="btn-delete" data-delete="booking" data-id="${b.id}">🗑️</button></div>
+                    </div>`;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+                attachCRUD();
+            } else if (tab === 'barbers') {
+                let html = '<div class="admin-list"><button class="btn-add" id="addBarberBtn">+ Add Barber</button>';
+                barbers.forEach(b => {
+                    html += `<div class="admin-list-item">
+                        <div class="admin-info"><div class="title">${b.name}</div><div class="sub">${b.specialty} · ⭐${b.rating}</div></div>
+                        <div class="admin-actions"><button class="btn-edit" data-edit="barber" data-id="${b.id}">✏️</button><button class="btn-delete" data-delete="barber" data-id="${b.id}">🗑️</button></div>
+                    </div>`;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+                attachCRUD();
+            } else if (tab === 'services') {
+                let html = '<div class="admin-list"><button class="btn-add" id="addServiceBtn">+ Add Service</button>';
+                services.forEach(s => {
+                    html += `<div class="admin-list-item">
+                        <div class="admin-info"><div class="title">${s.name}</div><div class="sub">$${s.price} · ${s.duration}</div></div>
+                        <div class="admin-actions"><button class="btn-edit" data-edit="service" data-id="${s.id}">✏️</button><button class="btn-delete" data-delete="service" data-id="${s.id}">🗑️</button></div>
+                    </div>`;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+                attachCRUD();
+            } else if (tab === 'customers') {
+                let html = '<div class="admin-list">';
+                customers.forEach(c => {
+                    html += `<div class="admin-list-item">
+                        <div class="admin-info"><div class="title">${c.name}</div><div class="sub">${c.email} · Bookings: ${c.bookings}</div></div>
+                        <div class="admin-actions"><button class="btn-edit" data-edit="customer" data-id="${c.id}">✏️</button><button class="btn-delete" data-delete="customer" data-id="${c.id}">🗑️</button></div>
+                    </div>`;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+                attachCRUD();
+            } else if (tab === 'payments') {
+                container.innerHTML = `
+                <div style="padding:16px;background:#1a1a1a;">
+                    <div style="background:#222;border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid #333;">
+                        <div style="font-size:11px;font-weight:700;color:#888;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px;">💳 Payment Methods</div>
+                        ${paymentMethods.map((p,i) => `
+                        <div style="display:flex;align-items:center;padding:12px 0;border-bottom:1px solid #333;">
+                            <span style="font-size:14px;font-weight:600;color:#eee;flex:1;">${p.name}</span>
+                            <button class="toggle-switch ${p.enabled?'on':''}" data-pay="${i}"></button>
+                        </div>`).join('')}
+                    </div>
+
+                    <div style="background:#222;border-radius:14px;padding:16px;border:1px solid #333;">
+                        <div style="font-size:11px;font-weight:700;color:#888;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">📲 GPay / UPI Store Settings</div>
+                        <div style="font-size:12px;color:#666;margin-bottom:14px;">Customers will be redirected to this UPI ID when they tap GPay or UPI</div>
+
+                        <div style="margin-bottom:12px;">
+                            <div style="font-size:11px;font-weight:700;color:#888;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">Merchant Name</div>
+                            <input id="adminGpayName" value="${storePayConfig.gpayName}" style="width:100%;background:#111;border:1.5px solid #444;border-radius:10px;padding:11px 14px;color:#eee;font-size:14px;font-family:Inter,sans-serif;outline:none;" placeholder="e.g. My Barbershop">
+                        </div>
+
+                        <div style="margin-bottom:12px;">
+                            <div style="font-size:11px;font-weight:700;color:#888;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">UPI / GPay ID</div>
+                            <input id="adminGpayUpi" value="${storePayConfig.gpayUpi}" style="width:100%;background:#111;border:1.5px solid #444;border-radius:10px;padding:11px 14px;color:#eee;font-size:14px;font-family:Inter,sans-serif;outline:none;" placeholder="e.g. yourshop@okaxis">
+                            <div style="font-size:11px;color:#555;margin-top:5px;">Format: name@bankhandle &nbsp;(e.g. shop@ybl, shop@okicici)</div>
+                        </div>
+
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+                            <div style="flex:1;min-width:120px;">
+                                <div style="font-size:11px;font-weight:700;color:#888;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em;">Payment (₹)</div>
+                                <input id="adminGpayAmt" value="48" style="width:100%;background:#111;border:1.5px solid #444;border-radius:10px;padding:11px 14px;color:#eee;font-size:14px;font-family:Inter,sans-serif;outline:none;" placeholder="Amount">
+                            </div>
+                            <div style="flex:1;min-width:120px;">
+                                <div style="font-size:11px;font-weight:700;color:#888;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em;">Note</div>
+                                <input id="adminGpayNote" value="Haircut Booking" style="width:100%;background:#111;border:1.5px solid #444;border-radius:10px;padding:11px 14px;color:#eee;font-size:14px;font-family:Inter,sans-serif;outline:none;" placeholder="Transaction note">
+                            </div>
+                        </div>
+
+                        <div style="background:#111;border-radius:10px;padding:12px;border:1px dashed #333;margin-bottom:14px;word-break:break-all;">
+                            <div style="font-size:10px;color:#555;margin-bottom:4px;">LIVE UPI DEEPLINK PREVIEW</div>
+                            <div style="font-size:12px;color:#4ade80;" id="upiDeeplinkPreview">upi://pay?pa=${storePayConfig.gpayUpi}&pn=${encodeURIComponent(storePayConfig.gpayName)}&am=48&cu=INR&tn=Haircut+Booking</div>
+                        </div>
+
+                        <button id="saveGpayConfig" style="width:100%;background:var(--gold);color:#111;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;">💾 Save & Apply</button>
+                    </div>
+                </div>`;
+
+                // Toggle payment methods
+                document.querySelectorAll('[data-pay]').forEach(btn => btn.addEventListener('click', function() {
+                    const i = parseInt(this.getAttribute('data-pay'));
+                    paymentMethods[i].enabled = !paymentMethods[i].enabled;
+                    this.classList.toggle('on');
+                }));
+
+                // Live preview update
+                function updateDeeplinkPreview() {
+                    const upi = document.getElementById('adminGpayUpi').value;
+                    const name = document.getElementById('adminGpayName').value;
+                    const amt = document.getElementById('adminGpayAmt').value;
+                    const note = document.getElementById('adminGpayNote').value;
+                    document.getElementById('upiDeeplinkPreview').textContent =
+                        `upi://pay?pa=${upi}&pn=${encodeURIComponent(name)}&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`;
+                }
+                ['adminGpayUpi','adminGpayName','adminGpayAmt','adminGpayNote'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', updateDeeplinkPreview);
+                });
+
+                // Save config
+                document.getElementById('saveGpayConfig').addEventListener('click', function() {
+                    storePayConfig.gpayUpi = document.getElementById('adminGpayUpi').value.trim();
+                    storePayConfig.gpayName = document.getElementById('adminGpayName').value.trim();
+                    const preview = document.getElementById('storeUpiPreview');
+                    if (preview) preview.textContent = storePayConfig.gpayUpi;
+                    this.textContent = '✅ Saved!';
+                    setTimeout(() => { this.textContent = '💾 Save & Apply'; }, 2000);
+                });
+            }
+        }
+
+        function attachCRUD() {
+            document.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', function() {
+                const type = this.dataset.delete, id = parseInt(this.dataset.id);
+                if (confirm('Delete this item?')) {
+                    if (type==='booking') bookings = bookings.filter(b=>b.id!==id);
+                    else if (type==='barber') barbers = barbers.filter(b=>b.id!==id);
+                    else if (type==='service') services = services.filter(s=>s.id!==id);
+                    else if (type==='customer') customers = customers.filter(c=>c.id!==id);
+                    renderAdminContent(document.querySelector('.admin-tab.active').dataset.tab);
+                }
+            }));
+            document.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', function() {
+                const type = this.dataset.edit, id = parseInt(this.dataset.id);
+                let item;
+                if (type==='booking') item = bookings.find(b=>b.id===id);
+                else if (type==='barber') item = barbers.find(b=>b.id===id);
+                else if (type==='service') item = services.find(s=>s.id===id);
+                else if (type==='customer') item = customers.find(c=>c.id===id);
+                const newVal = prompt('Edit (JSON):', JSON.stringify(item));
+                if (newVal) try { Object.assign(item, JSON.parse(newVal)); } catch { alert('Invalid JSON'); }
+                renderAdminContent(document.querySelector('.admin-tab.active').dataset.tab);
+            }));
+            document.getElementById('addBookingBtn')?.addEventListener('click', () => {
+                const name = prompt('Customer name:');
+                if (name) { bookings.push({id:Date.now(), customer:name, service:'New', barber:'Assign', date:'2025-01-01', time:'00:00', status:'Pending'}); renderAdminContent('bookings'); }
+            });
+            document.getElementById('addBarberBtn')?.addEventListener('click', () => {
+                const name = prompt('Barber name:');
+                if (name) { barbers.push({id:Date.now(), name, specialty:'General', exp:'1 year', rating:4.0}); renderAdminContent('barbers'); }
+            });
+            document.getElementById('addServiceBtn')?.addEventListener('click', () => {
+                const name = prompt('Service name:');
+                if (name) { services.push({id:Date.now(), name, price:0, duration:'30 min'}); renderAdminContent('services'); }
+            });
+        }
+
+        // ─── Settings ───
+        document.getElementById('darkModeToggle').addEventListener('click', function() {
+            this.classList.toggle('on');
+            this.classList.toggle('off');
+            document.body.classList.toggle('dark-mode');
+        });
+        document.getElementById('pushToggle').addEventListener('click', function() { this.classList.toggle('on'); this.classList.toggle('off'); });
+        document.getElementById('emailToggle').addEventListener('click', function() { this.classList.toggle('on'); this.classList.toggle('off'); });
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => alert('Settings saved!'));
+
+        // ─── OTP auto-focus ───
+        const otpBoxes = document.querySelectorAll('.otp-box');
+        otpBoxes.forEach((box, i, boxes) => {
+            box.addEventListener('input', () => {
+                box.value = box.value.replace(/[^0-9]/g, '');
+                if (box.value && boxes[i+1]) boxes[i+1].focus();
+            });
+            box.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !box.value && boxes[i-1]) boxes[i-1].focus();
+            });
+        });
+
+        // ─── Calendar & Time slot selection ───
+        document.addEventListener('click', function(e) {
+            const slot = e.target.closest('.time-slot:not(.disabled)');
+            if (slot) {
+                slot.closest('.screen').querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                slot.classList.add('selected');
+            }
+            const day = e.target.closest('#calGrid .day:not(.muted)');
+            if (day) {
+                document.querySelectorAll('#calGrid .day').forEach(d => d.classList.remove('selected'));
+                day.classList.add('selected');
+            }
+        });
+
+        // ─── Payment Methods ───
+        document.querySelectorAll('[data-pay-method]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('[data-pay-method]').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const method = this.getAttribute('data-pay-method');
+                document.getElementById('pay-cash-info').style.display = method === 'cash' ? 'block' : 'none';
+                document.getElementById('pay-card-info').style.display = method === 'card' ? 'block' : 'none';
+                document.getElementById('pay-online-info').style.display = method === 'online' ? 'block' : 'none';
+                const btn = document.getElementById('confirmBookingBtn');
+                btn.textContent = method === 'cash' ? 'Confirm Booking →' : 'Confirm & Pay $48.00 →';
+            });
+        });
+
+        // Online sub-methods — GPay/UPI open deeplink directly
+        document.addEventListener('click', function(e) {
+            const ob = e.target.closest('[data-online]');
+            if (!ob) return;
+            const method = ob.getAttribute('data-online');
+
+            if (method === 'gpay') {
+                // Launch GPay with store UPI
+                const upi = storePayConfig.gpayUpi;
+                const name = encodeURIComponent(storePayConfig.gpayName);
+                const note = encodeURIComponent('Haircut Booking');
+                const deeplink = `upi://pay?pa=${upi}&pn=${name}&am=48&cu=INR&tn=${note}`;
+                const gpayLink = `gpay://upi/pay?pa=${upi}&pn=${name}&am=48&cu=INR&tn=${note}`;
+
+                // Try GPay app first, fallback to generic UPI
+                const iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+                iframe.src = gpayLink;
+
+                setTimeout(() => {
+                    document.body.removeChild(iframe);
+                    // Show confirm modal
+                    showGpayModal(upi, storePayConfig.gpayName, deeplink);
+                }, 300);
+                return;
+            }
+
+            if (method === 'upi') {
+                document.querySelectorAll('[data-online]').forEach(b => b.classList.remove('active'));
+                ob.classList.add('active');
+                // Show UPI field with store UPI pre-filled hint
+                document.getElementById('upi-field').style.display = 'block';
+                const upiInput = document.querySelector('#upi-field input');
+                if (upiInput) upiInput.placeholder = `Pay to: ${storePayConfig.gpayUpi}`;
+                return;
+            }
+
+            document.querySelectorAll('[data-online]').forEach(b => b.classList.remove('active'));
+            ob.classList.add('active');
+            document.getElementById('upi-field').style.display = 'none';
+        });
+
+        // GPay redirect modal
+        function showGpayModal(upi, name, deeplink) {
+            const existing = document.getElementById('gpayModal');
+            if (existing) existing.remove();
+            const modal = document.createElement('div');
+            modal.id = 'gpayModal';
+            modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999;display:flex;align-items:flex-end;justify-content:center;';
+            modal.innerHTML = `
+            <div style="background:var(--white);border-radius:24px 24px 0 0;padding:24px;width:100%;max-width:430px;text-align:center;">
+                <div style="width:56px;height:56px;background:#e8f0fe;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:28px;font-weight:900;color:#4285F4;">G</div>
+                <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px;">Pay via Google Pay</div>
+                <div style="font-size:13px;color:var(--sub);margin-bottom:4px;">UPI ID: <strong style="color:var(--text);">${upi}</strong></div>
+                <div style="font-size:13px;color:var(--sub);margin-bottom:20px;">Merchant: <strong style="color:var(--text);">${name}</strong></div>
+                <div style="background:var(--bg);border-radius:12px;padding:14px;margin-bottom:20px;">
+                    <div style="font-size:22px;font-weight:700;color:var(--text);">₹48.00</div>
+                    <div style="font-size:12px;color:var(--sub);">Haircut Booking</div>
+                </div>
+                <a href="${deeplink}" style="display:block;background:#4285F4;color:#fff;border-radius:12px;padding:14px;font-size:15px;font-weight:700;text-decoration:none;margin-bottom:10px;">🚀 Open Google Pay</a>
+                <button onclick="document.getElementById('gpayModal').remove();setActiveScreen('screen-confirmed');" style="width:100%;background:var(--bg);color:var(--sub);border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;">✅ I've already paid</button>
+                <button onclick="document.getElementById('gpayModal').remove();" style="width:100%;background:none;border:none;color:var(--sub);padding:10px;font-size:13px;cursor:pointer;margin-top:4px;font-family:Inter,sans-serif;">Cancel</button>
+            </div>`;
+            document.body.appendChild(modal);
+        }
+
+        // Card number formatting
+        document.getElementById('cardNumber')?.addEventListener('input', function() {
+            let val = this.value.replace(/\D/g,'').slice(0,16);
+            this.value = val.match(/.{1,4}/g)?.join(' ') || val;
+        });
+        document.getElementById('cardExpiry')?.addEventListener('input', function() {
+            let val = this.value.replace(/\D/g,'').slice(0,4);
+            if (val.length >= 3) val = val.slice(0,2) + '/' + val.slice(2);
+            this.value = val;
+        });
+
+        // Confirm booking button
+        document.getElementById('confirmBookingBtn')?.addEventListener('click', function() {
+            const method = document.querySelector('[data-pay-method].active')?.getAttribute('data-pay-method');
+            if (method === 'card') {
+                const num = document.getElementById('cardNumber').value.replace(/\s/g,'');
+                const exp = document.getElementById('cardExpiry').value;
+                const cvv = document.getElementById('cardCvv').value;
+                if (num.length < 16 || exp.length < 5 || cvv.length < 3) {
+                    alert('Please fill in all card details correctly.'); return;
+                }
+            }
+            setActiveScreen('screen-confirmed');
+        });
+
+        // ─── Init ───
+        setActiveScreen('screen-login');
+    </script>
+</body>
+</html>
